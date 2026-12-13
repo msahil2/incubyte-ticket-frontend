@@ -1,12 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
+import { Plus } from "lucide-react";
+import { toast } from "sonner";
 import { Container } from "@/components/ui/Container";
 import { Select } from "@/components/ui/Field";
+import { Button } from "@/components/ui/Button";
 import { BookingCard } from "./BookingCard";
 import { BookingStats } from "./BookingStats";
 import { CancelBookingModal } from "./CancelBookingModal";
-import { useToast } from "@/context/ToastProvider";
 import { useCancelBooking, useMyBookings } from "@/hooks/useBooking";
 import { toBookingView, type BookingView } from "@/lib/bookingAdapter";
 import { getErrorMessage } from "@/lib/format";
@@ -14,9 +17,8 @@ import { getErrorMessage } from "@/lib/format";
 type StatusFilter = "all" | "confirmed" | "cancelled";
 
 export function BookingsView() {
-  const { data, isPending, isError, error, refetch } = useMyBookings();
+  const { data, isPending, isError, error, refetch, isFetching } = useMyBookings();
   const cancel = useCancelBooking();
-  const { showToast } = useToast();
 
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [pendingCancel, setPendingCancel] = useState<BookingView | null>(null);
@@ -31,12 +33,19 @@ export function BookingsView() {
 
   const confirmCancel = () => {
     if (!pendingCancel) return;
+
     cancel.mutate(pendingCancel.id, {
       onSuccess: () => {
         closeModal();
-        showToast("Booking Cancelled", "Your booking has been cancelled. Tickets returned.");
+        toast.success("Booking cancelled", {
+          description: "Your tickets have been returned to the event.",
+        });
       },
-      // on error the modal stays open and shows the message
+      onError: (cancelError) => {
+        toast.error("Could not cancel booking", {
+          description: getErrorMessage(cancelError),
+        });
+      },
     });
   };
 
@@ -47,24 +56,45 @@ export function BookingsView() {
           <h1 className="font-display text-3xl font-bold text-gray-900">My Bookings</h1>
           <p className="mt-1 text-gray-500">Manage your event tickets and reservations</p>
         </div>
-        <Select
-          aria-label="Filter bookings"
-          value={filter}
-          onChange={(e) => setFilter(e.target.value as StatusFilter)}
-          className="py-2.5"
-        >
-          <option value="all">All Bookings</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="cancelled">Cancelled</option>
-        </Select>
+        <div className="flex flex-wrap items-center gap-2">
+          {isFetching && !isPending && (
+            <span className="text-xs text-gray-400">Refreshing…</span>
+          )}
+          <Select
+            aria-label="Filter bookings"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value as StatusFilter)}
+            className="py-2.5"
+          >
+            <option value="all">All Bookings</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="cancelled">Cancelled</option>
+          </Select>
+          <Link href="/bookings/new">
+            <Button variant="gradient">
+              <Plus className="h-4 w-4" /> Book Tickets
+            </Button>
+          </Link>
+        </div>
       </div>
 
       {isPending ? (
-        <p className="py-16 text-center text-sm text-gray-500">Loading your bookings…</p>
+        <div className="space-y-4">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div
+              key={index}
+              className="h-40 animate-pulse rounded-2xl border border-gray-100 bg-white"
+            />
+          ))}
+        </div>
       ) : isError ? (
         <div role="alert" className="rounded-2xl border border-red-100 bg-red-50 py-10 text-center">
           <p className="text-sm text-red-700">{getErrorMessage(error)}</p>
-          <button onClick={() => refetch()} className="mt-3 text-sm font-medium text-red-700 underline">
+          <button
+            type="button"
+            onClick={() => refetch()}
+            className="mt-3 text-sm font-medium text-red-700 underline"
+          >
             Try again
           </button>
         </div>
@@ -79,9 +109,18 @@ export function BookingsView() {
               ))}
             </div>
           ) : (
-            <p className="rounded-2xl border border-dashed border-gray-200 bg-white py-16 text-center text-sm text-gray-500">
-              {bookings.length === 0 ? "You have no bookings yet." : "No bookings match this filter."}
-            </p>
+            <div className="rounded-2xl border border-dashed border-gray-200 bg-white py-16 text-center">
+              <p className="text-sm text-gray-500">
+                {bookings.length === 0
+                  ? "You have no bookings yet."
+                  : "No bookings match this filter."}
+              </p>
+              {bookings.length === 0 && (
+                <Link href="/bookings/new" className="mt-4 inline-block">
+                  <Button variant="gradient">Book your first tickets</Button>
+                </Link>
+              )}
+            </div>
           )}
         </>
       )}

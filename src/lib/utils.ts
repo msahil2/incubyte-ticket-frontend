@@ -6,7 +6,6 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-export const SERVICE_FEE_RATE = 0.08;
 export const MAX_TICKETS_PER_BOOKING = 10;
 
 export function formatCurrency(amount: number, fractionDigits = 2) {
@@ -42,12 +41,6 @@ const timeFormat = new Intl.DateTimeFormat("en-US", {
 export const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 export const formatLongDate = (iso: string) => longDateFormat.format(new Date(iso));
 export const formatTime = (iso: string) => timeFormat.format(new Date(iso));
-
-export function calculatePricing(unitPrice: number, quantity: number) {
-  const subtotal = unitPrice * quantity;
-  const fee = Math.round(subtotal * SERVICE_FEE_RATE);
-  return { subtotal, fee, total: subtotal + fee };
-}
 
 export function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);

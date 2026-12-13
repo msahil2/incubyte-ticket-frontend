@@ -1,10 +1,13 @@
 import { Drama, Monitor, Music, Trophy, type LucideIcon } from "lucide-react";
-import type { CoverVariant, EventCategory } from "@/types";
+import type { EventCategory } from "@/types/event";
+
+export type CoverVariant = 1 | 2 | 3 | 4 | 5 | 6;
 
 export const NAV_LINKS = [
   { href: "/events", label: "Events", icon: "calendar" },
+  { href: "/bookings/new", label: "Book Tickets", icon: "booking" },
   { href: "/bookings", label: "My Bookings", icon: "ticket" },
-  { href: "/admin", label: "Admin", icon: "settings" },
+  { href: "/admin", label: "Admin", icon: "settings", adminOnly: true },
 ] as const;
 
 export interface CategoryMeta {

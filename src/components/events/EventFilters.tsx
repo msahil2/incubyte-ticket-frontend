@@ -4,7 +4,7 @@ import { Container } from "@/components/ui/Container";
 import { Select } from "@/components/ui/Field";
 import { CATEGORIES, CATEGORY_KEYS, PRICE_OPTIONS, SORT_OPTIONS, type PriceValue, type SortValue } from "@/lib/constants";
 import { cn } from "@/lib/utils";
-import type { EventCategory } from "@/types";
+import type { EventCategory } from "@/types/event";
 
 interface EventFiltersProps {
   category: EventCategory | "all";

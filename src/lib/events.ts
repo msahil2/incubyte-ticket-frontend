@@ -14,6 +14,26 @@ export interface SeatStatus {
 
 const LOW_SEAT_THRESHOLD = 20;
 
+/** "Jawaharlal Nehru Stadium, Delhi" -> "Delhi". No comma -> empty string. */
+export function cityFromVenue(venue: string): string {
+  const parts = venue
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  return parts.length > 1 ? parts[parts.length - 1] : "";
+}
+
+export function isEventStarted(event: Pick<EventItem, "dateTime">): boolean {
+  return new Date(event.dateTime).getTime() <= Date.now();
+}
+
+export function isEventBookable(
+  event: Pick<EventItem, "dateTime" | "seatsAvailable">,
+): boolean {
+  return !isEventStarted(event) && event.seatsAvailable > 0;
+}
+
 export function getSeatStatus(event: Pick<EventItem, "seatsAvailable">): SeatStatus {
   const { seatsAvailable } = event;
 

@@ -1,13 +1,20 @@
 export const EVENT_CATEGORIES = ["concert", "conference", "sports", "theatre"] as const;
+
 export type EventCategory = (typeof EVENT_CATEGORIES)[number];
 
+/**
+ * Event shape returned by the API.
+ *
+ * This is the only event type used by the UI. The API returns Mongo's `_id`,
+ * so the API layer normalises it to `id` before it reaches components.
+ */
 export interface EventItem {
   id: string;
   code: string;
   name: string;
   venue: string;
   category: EventCategory;
-  dateTime: string; // ISO UTC
+  dateTime: string;
   ticketPrice: number;
   seatsAvailable: number;
   totalSeats: number;
@@ -16,6 +23,7 @@ export interface EventItem {
 }
 
 export interface Paginated<T> {
+  message?: string;
   data: T[];
   page: number;
   limit: number;
@@ -23,13 +31,8 @@ export interface Paginated<T> {
 }
 
 export interface EventSearchFilters {
-  name?: string;
-  venue?: string;
+  search?: string;
   category?: EventCategory | "";
-  startDate?: string; // YYYY-MM-DD
-  endDate?: string;
-  minPrice?: string;
-  maxPrice?: string;
   page?: number;
   limit?: number;
 }
@@ -39,9 +42,10 @@ export interface CreateEventPayload {
   name: string;
   venue: string;
   category: EventCategory;
-  dateTime: string; // ISO
+  dateTime: string;
   ticketPrice: number;
   seatsAvailable: number;
+  totalSeats: number;
 }
 
 export type UpdateEventPayload = Partial<CreateEventPayload>;
@@ -49,10 +53,11 @@ export type UpdateEventPayload = Partial<CreateEventPayload>;
 export interface BookingResult {
   id: string;
   user: string;
-  event: { id: string; name: string; dateTime: string };
+  eventId: string;
   tickets: number;
   ticketPriceAtBooking: number;
   totalPrice: number;
   bookedAt: string;
   status: "confirmed" | "cancelled";
+  cancelledAt?: string;
 }

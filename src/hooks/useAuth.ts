@@ -3,10 +3,17 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { loginRequest, registerRequest } from "@/api/domains/auth";
-import { saveAuth, clearAuth, getStoredUser, getToken } from "@/api/domains/auth/authStorage";
+import {
+  AUTH_CHANGED_EVENT,
+  clearAuth,
+  getStoredUser,
+  getToken,
+} from "@/api/domains/auth/authStorage";
 import type { AuthResponse, AuthUser } from "@/types/auth";
 
 export const authKeys = { user: ["auth", "user"] as const };
+
+const readSession = (): AuthUser | null => (getToken() ? getStoredUser() : null);
 
 export function useAuth() {
   const qc = useQueryClient();
@@ -14,37 +21,50 @@ export function useAuth() {
 
   const { data: user } = useQuery<AuthUser | null>({
     queryKey: authKeys.user,
-    queryFn: () => (getToken() ? getStoredUser() : null),
-    enabled: false, // filled by the effect below and by login/register
+    queryFn: () => readSession(),
+    enabled: false,
     staleTime: Infinity,
     gcTime: Infinity,
   });
 
   useEffect(() => {
-    qc.setQueryData(authKeys.user, getToken() ? getStoredUser() : null);
+    qc.setQueryData(authKeys.user, readSession());
     setIsReady(true);
 
+    const syncSession = () => qc.setQueryData(authKeys.user, readSession());
     const onUnauthorized = () => {
       qc.clear();
       qc.setQueryData(authKeys.user, null);
     };
+
+    window.addEventListener(AUTH_CHANGED_EVENT, syncSession);
+    window.addEventListener("storage", syncSession);
     window.addEventListener("auth:unauthorized", onUnauthorized);
-    return () => window.removeEventListener("auth:unauthorized", onUnauthorized);
+
+    return () => {
+      window.removeEventListener(AUTH_CHANGED_EVENT, syncSession);
+      window.removeEventListener("storage", syncSession);
+      window.removeEventListener("auth:unauthorized", onUnauthorized);
+    };
   }, [qc]);
 
   return {
     user: user ?? null,
-    isReady, // true once the stored session has been read (avoids hydration mismatch)
-    isAuthenticated: !!user,
+    isReady,
+    isAuthenticated: !!user && !!getToken(),
     isAdmin: user?.role === "admin",
   };
 }
 
 function useOnAuthSuccess() {
   const qc = useQueryClient();
-  return ({ token, user }: AuthResponse) => {
-    saveAuth({ token, user });
-    qc.setQueryData(authKeys.user, user);
+
+  // The session is already persisted by the auth API. This only refreshes the
+  // in-memory user so the UI updates immediately, and tolerates a missing
+  // payload instead of crashing on destructuring.
+  return (data: AuthResponse | undefined) => {
+    if (!data?.user) return;
+    qc.setQueryData(authKeys.user, data.user);
   };
 }
 
@@ -60,6 +80,7 @@ export const useRegister = () => {
 
 export function useLogout() {
   const qc = useQueryClient();
+
   return () => {
     clearAuth();
     qc.clear();

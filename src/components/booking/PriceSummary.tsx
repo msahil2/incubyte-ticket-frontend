@@ -1,4 +1,4 @@
-import { calculatePricing, cn, formatCurrency } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 
 interface PriceSummaryProps {
   unitPrice: number;
@@ -9,30 +9,28 @@ interface PriceSummaryProps {
 }
 
 export function PriceSummary({ unitPrice, quantity, className, variant = "plain" }: PriceSummaryProps) {
-  const { subtotal, fee, total } = calculatePricing(unitPrice, quantity);
+  const subtotal = unitPrice * quantity;
   const boxed = variant === "boxed";
 
   return (
     <div
-      className={cn(
+      className={[
         "space-y-2",
         boxed ? "rounded-xl bg-gray-50 p-4" : "border-t border-gray-100 pt-4",
-        className,
-      )}
+        className ?? "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <div className="flex justify-between text-sm">
         <span className="text-gray-500">
-          {quantity} × {formatCurrency(unitPrice)}
+          {quantity} {quantity === 1 ? "ticket" : "tickets"} × {formatCurrency(unitPrice)}
         </span>
         <span className="font-medium text-gray-700">{formatCurrency(subtotal)}</span>
       </div>
-      <div className="flex justify-between text-sm">
-        <span className="text-gray-500">Service fee</span>
-        <span className="font-medium text-gray-700">{formatCurrency(fee)}</span>
-      </div>
-      <div className={cn("flex justify-between border-t pt-2 text-lg font-bold", boxed ? "border-gray-200" : "border-gray-100")}>
+      <div className="flex justify-between border-t border-gray-100 pt-2 text-lg font-bold">
         <span className="text-gray-900">Total</span>
-        <span className="text-brand-600">{formatCurrency(total)}</span>
+        <span className="text-brand-600">{formatCurrency(subtotal)}</span>
       </div>
     </div>
   );

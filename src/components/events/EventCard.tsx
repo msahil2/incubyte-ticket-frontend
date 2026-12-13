@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { EventCover } from "./EventCover";
 import { useBookingModal } from "@/context/BookingModalProvider";
 import { CATEGORIES } from "@/lib/constants";
-import { getSeatStatus } from "@/lib/events";
+import { getSeatStatus, isEventBookable } from "@/lib/events";
 import { cn, formatCurrency, formatDate, formatTime } from "@/lib/utils";
 import type { EventItem } from "@/types/event";
 
@@ -18,10 +18,15 @@ export function EventCard({ event }: { event: EventItem }) {
 
   const category = CATEGORIES[event.category];
   const seats = getSeatStatus(event);
-  const soldOut = seats.tone === "sold-out";
+  const bookable = isEventBookable(event);
 
   return (
-    <article className="card-hover relative cursor-pointer overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+    <article
+      className={cn(
+        "card-hover relative overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm",
+        bookable && "cursor-pointer",
+      )}
+    >
       <EventCover event={event} className="h-48">
         <Badge className={cn("absolute left-4 top-4 bg-white/90 backdrop-blur-sm", category.badgeText)}>
           {category.emoji} {category.label}
@@ -67,14 +72,23 @@ export function EventCard({ event }: { event: EventItem }) {
             <span className="text-sm text-gray-400">/ticket</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className={cn("rounded-lg px-2 py-1 text-xs font-medium", seats.pill)}>{seats.label}</span>
-            {!soldOut && (
+            <span className={cn("rounded-lg px-2 py-1 text-xs font-medium", seats.pill)}>
+              {seats.label}
+            </span>
+            {bookable ? (
               <Button size="sm" className="relative z-10" onClick={() => openBooking(event)}>
                 Book Now
               </Button>
+            ) : (
+              <span className="rounded-lg bg-gray-100 px-2 py-1 text-xs font-medium text-gray-500">
+                {seats.tone === "sold-out" ? "Sold out" : "Started"}
+              </span>
             )}
           </div>
         </div>
+        <p className="mt-3 text-xs text-gray-400">
+          {event.seatsAvailable} of {event.totalSeats} tickets available
+        </p>
       </div>
     </article>
   );

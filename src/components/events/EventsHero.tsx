@@ -7,9 +7,10 @@ import { Button } from "@/components/ui/Button";
 interface EventsHeroProps {
   query: string;
   onQueryChange: (value: string) => void;
+  eventCount?: number;
 }
 
-export function EventsHero({ query, onQueryChange }: EventsHeroProps) {
+export function EventsHero({ query, onQueryChange, eventCount }: EventsHeroProps) {
   return (
     <section className="relative overflow-hidden bg-hero">
       <div className="absolute inset-0 opacity-20" aria-hidden="true">
@@ -22,7 +23,9 @@ export function EventsHero({ query, onQueryChange }: EventsHeroProps) {
         <div className="mx-auto max-w-3xl text-center">
           <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm text-white/80">
             <span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />
-            150+ events happening this week
+            {typeof eventCount === "number"
+              ? `${eventCount} event${eventCount === 1 ? "" : "s"} available`
+              : "Live event availability"}
           </div>
           <h1 className="mb-6 font-display text-4xl font-bold leading-tight text-white sm:text-5xl lg:text-6xl">
             Discover <span className="gradient-text">Unforgettable</span> Events

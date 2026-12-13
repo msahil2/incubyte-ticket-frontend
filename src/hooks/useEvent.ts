@@ -1,19 +1,34 @@
 "use client";
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  addSeats, bookTickets, createEvent, deleteEvent, getEvents, searchEvents, updateEvent,
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import {
+  addSeats,
+  bookTickets,
+  createEvent,
+  deleteEvent,
+  getEventById,
+  getEvents,
+  searchEvents,
+  updateEvent,
 } from "@/api/domains/events";
 import type { EventSearchFilters } from "@/types/event";
 
 export const eventKeys = {
   all: ["events"] as const,
-  list: (page: number, limit: number) => [...eventKeys.all, "list", { page, limit }] as const,
-  search: (filters: EventSearchFilters) => [...eventKeys.all, "search", filters] as const,
+  list: (page: number, limit: number) =>
+    [...eventKeys.all, "list", { page, limit }] as const,
+  detail: (id: string) => [...eventKeys.all, "detail", id] as const,
+  search: (filters: EventSearchFilters) =>
+    [...eventKeys.all, "search", filters] as const,
 };
 
 // ---------- queries ----------
-export function useEvents(page = 1, limit = 20, enabled = true) {
+export function useEvents(page = 1, limit = 100, enabled = true) {
   return useQuery({
     queryKey: eventKeys.list(page, limit),
     queryFn: () => getEvents(page, limit),
@@ -31,13 +46,11 @@ export function useSearchEvents(filters: EventSearchFilters, enabled = true) {
   });
 }
 
-// No GET /api/events/:id in the API spec -> pick the event out of the upcoming list.
-// Replace with a real single-event request if you add that endpoint.
 export function useEvent(id: string) {
   return useQuery({
-    queryKey: eventKeys.list(1, 100),
-    queryFn: () => getEvents(1, 100),
-    select: (res) => res.data.find((e) => e.id === id) ?? null,
+    queryKey: eventKeys.detail(id),
+    queryFn: () => getEventById(id),
+    enabled: !!id,
   });
 }
 
@@ -69,6 +82,7 @@ export function useAddSeats() {
 
 export function useBookTickets() {
   const qc = useQueryClient();
+
   return useMutation({
     mutationFn: bookTickets,
     onSuccess: () => {

@@ -5,7 +5,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 
 import { useAuth, useLogin, useRegister } from "@/hooks/useAuth";
-import { ApiError } from "@/api/client";
 import { useForm } from "@/hooks/useForm";
 import { createUserSchema } from "@/domains/user.z";
 
@@ -20,7 +19,7 @@ function getRedirectTarget(): string {
 
   return next && next.startsWith("/") && !next.startsWith("//")
     ? next
-    : "/";
+    : "/events";
 }
 
 export function AuthCard() {
@@ -33,11 +32,7 @@ export function AuthCard() {
   const [mode, setMode] = useState<Mode>("login");
   const [clientError, setClientError] = useState<string | null>(null);
 
-  const {
-    form,
-    error,
-    setFormData,
-  } = useForm(createUserSchema, {
+  const { form, setFormData } = useForm(createUserSchema, {
     name: "",
     email: "",
     role: "user",
@@ -47,9 +42,9 @@ export function AuthCard() {
   const mutation = mode === "login" ? login : register;
 
   const apiError =
-    mutation.error instanceof ApiError
-      ? mutation.error
-      : null;
+    mutation.error instanceof Error
+        ? mutation.error
+        : null;
 
   const errorMessage =
     clientError ??

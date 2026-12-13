@@ -1,15 +1,39 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
-import { CATEGORIES } from "@/lib/constants";
-import type { User } from "@/types";
+import { useLogout } from "@/hooks/useAuth";
+import type { AuthUser } from "@/types/auth";
 
-export function ProfileSidebar({ user, totalBookings }: { user: User; totalBookings: number }) {
+interface ProfileSidebarProps {
+  user: AuthUser;
+  totalBookings: number;
+  confirmedBookings: number;
+  ticketsBooked: number;
+}
+
+export function ProfileSidebar({
+  user,
+  totalBookings,
+  confirmedBookings,
+  ticketsBooked,
+}: ProfileSidebarProps) {
+  const router = useRouter();
+  const logout = useLogout();
+
   const rows = [
-    { label: "Member Since", value: user.memberSince },
     { label: "Total Bookings", value: String(totalBookings) },
-    { label: "Events Attended", value: String(user.eventsAttended) },
+    { label: "Confirmed", value: String(confirmedBookings) },
+    { label: "Tickets Booked", value: String(ticketsBooked) },
   ];
+
+  const handleLogout = () => {
+    logout();
+    router.replace("/auth");
+  };
 
   return (
     <div className="space-y-6">
@@ -24,27 +48,20 @@ export function ProfileSidebar({ user, totalBookings }: { user: User; totalBooki
           ))}
           <div className="flex items-center justify-between">
             <dt className="text-sm text-gray-600">Account Type</dt>
-            <dd><Badge className="bg-brand-100 text-brand-700">{user.accountType}</Badge></dd>
+            <dd>
+              <Badge className="bg-brand-100 text-brand-700">{user.role}</Badge>
+            </dd>
           </div>
         </dl>
       </Card>
 
       <Card className="p-6">
-        <h3 className="mb-4 font-display text-lg font-bold text-gray-900">Favorite Categories</h3>
-        <div className="flex flex-wrap gap-2">
-          {user.favoriteCategories.map((key) => (
-            <span key={key} className={`rounded-xl px-3 py-1.5 text-sm font-medium ${CATEGORIES[key].chip}`}>
-              {CATEGORIES[key].emoji} {CATEGORIES[key].pluralLabel}
-            </span>
-          ))}
-        </div>
-      </Card>
-
-      <Card className="border-red-100 p-6">
-        <h3 className="mb-2 font-display text-lg font-bold text-red-600">Danger Zone</h3>
-        <p className="mb-4 text-sm text-gray-500">Once you delete your account, there is no going back.</p>
-        <Button variant="danger-outline" fullWidth>
-          Delete Account
+        <h3 className="mb-2 font-display text-lg font-bold text-gray-900">Session</h3>
+        <p className="mb-4 text-sm text-gray-500">
+          Your access token is stored in this browser. Signing out clears it.
+        </p>
+        <Button variant="outline" fullWidth onClick={handleLogout}>
+          <LogOut className="h-4 w-4" /> Sign Out
         </Button>
       </Card>
     </div>

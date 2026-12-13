@@ -10,6 +10,7 @@ interface QuantityStepperProps {
   max?: number;
   size?: "md" | "lg";
   label?: string;
+  disabled?: boolean;
 }
 
 export function QuantityStepper({
@@ -19,6 +20,7 @@ export function QuantityStepper({
   max = MAX_TICKETS_PER_BOOKING,
   size = "md",
   label = "Number of tickets",
+  disabled = false,
 }: QuantityStepperProps) {
   const set = (next: number) => onChange(clamp(Number.isNaN(next) ? min : next, min, max));
   const large = size === "lg";
@@ -32,7 +34,7 @@ export function QuantityStepper({
 
   return (
     <div className={cn("flex items-center", large ? "justify-center gap-4" : "gap-3")}>
-      <button type="button" aria-label="Decrease quantity" className={buttonClass} onClick={() => set(value - 1)} disabled={value <= min}>
+      <button type="button" aria-label="Decrease quantity" className={buttonClass} onClick={() => set(value - 1)} disabled={disabled || value <= min}>
         <Minus className="h-5 w-5" />
       </button>
       <input
@@ -41,6 +43,7 @@ export function QuantityStepper({
         value={value}
         min={min}
         max={max}
+        disabled={disabled}
         onChange={(e) => set(parseInt(e.target.value, 10))}
         className={cn(
           "text-center focus:border-brand-500",
@@ -49,7 +52,7 @@ export function QuantityStepper({
             : "h-10 w-16 rounded-xl border border-gray-200 text-sm font-semibold",
         )}
       />
-      <button type="button" aria-label="Increase quantity" className={buttonClass} onClick={() => set(value + 1)} disabled={value >= max}>
+      <button type="button" aria-label="Increase quantity" className={buttonClass} onClick={() => set(value + 1)} disabled={disabled || value >= max}>
         <Plus className="h-5 w-5" />
       </button>
     </div>

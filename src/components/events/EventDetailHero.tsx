@@ -4,9 +4,10 @@ import { Badge } from "@/components/ui/Badge";
 import { EventCover } from "./EventCover";
 import { CATEGORIES } from "@/lib/constants";
 import { getSeatStatus } from "@/lib/events";
-import type { Event } from "@/types";
+import { formatDate, formatTime } from "@/lib/utils";
+import type { EventItem } from "@/types/event";
 
-export function EventDetailHero({ event }: { event: Event }) {
+export function EventDetailHero({ event }: { event: EventItem }) {
   const category = CATEGORIES[event.category];
   const seats = getSeatStatus(event);
 
@@ -19,10 +20,19 @@ export function EventDetailHero({ event }: { event: Event }) {
           <Badge className="bg-purple-500/90 text-white">
             {category.emoji} {category.label}
           </Badge>
-          <Badge className={seats.heroBadge}>{seats.tone === "sold-out" ? "Sold Out" : "Available"}</Badge>
+          <Badge className={seats.heroBadge}>
+            {seats.tone === "sold-out" ? "Sold Out" : seats.label}
+          </Badge>
         </div>
-        <h1 className="mb-2 font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">{event.title}</h1>
-        {event.presenter && <p className="text-lg text-white/80">Presented by {event.presenter}</p>}
+        <h1 className="mb-2 font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">
+          {event.name}
+        </h1>
+        <p className="text-lg text-white/80">
+          {formatDate(event.dateTime)} · {formatTime(event.dateTime)} · {event.venue}
+        </p>
+        <p className="mt-1 text-sm text-white/70">
+          Event code {event.code} · {event.totalSeats} total tickets
+        </p>
       </div>
 
       <Link

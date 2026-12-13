@@ -1,23 +1,29 @@
-import type { BookingResult } from "@/types/event";
+import type { BookingResult, EventItem } from "@/types/event";
 
 export type BookingStatus = "confirmed" | "cancelled";
 
 export interface MyBooking {
   id: string;
-  // null if the event was deleted after the booking was made
-  event: { id: string; name: string; venue: string; dateTime: string } | null;
+  /** Populated event, or null when the event was deleted after booking. */
+  event: EventItem | null;
   tickets: number;
+  ticketPriceAtBooking: number;
   totalPrice: number;
   bookedAt: string;
   status: BookingStatus;
-  canCancel: boolean; // computed by the server, use it to show/hide the Cancel button
+  cancelledAt?: string;
+  /** Booking is confirmed and the event has not started yet. */
+  canCancel: boolean;
 }
 
 export interface MyBookingsResponse {
+  success: boolean;
   data: MyBooking[];
 }
 
-// Same shape as a new booking, plus the cancellation time
-export interface CancelBookingResult extends BookingResult {
-  cancelledAt: string;
+// The cancel endpoint returns the same booking shape as a new booking.
+export interface CancelBookingResult {
+  success: boolean;
+  message: string;
+  data: BookingResult;
 }

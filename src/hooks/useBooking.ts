@@ -5,19 +5,20 @@ import { cancelBooking, getMyBookings } from "@/api/domains/bookings";
 import { eventKeys } from "@/hooks/useEvent";
 import { useAuth } from "@/hooks/useAuth";
 
-// Same root key that useBookTickets already invalidates, so a new booking refreshes this list
+// Same root key that useBookTickets invalidates, so a new booking refreshes this list
 export const bookingKeys = {
   all: ["bookings"] as const,
   me: ["bookings", "me"] as const,
 };
 
 export function useMyBookings() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isReady } = useAuth();
+
   return useQuery({
     queryKey: bookingKeys.me,
     queryFn: getMyBookings,
     select: (res) => res.data,
-    enabled: isAuthenticated, // don't fire (and 401) before the user is known
+    enabled: isReady && isAuthenticated,
   });
 }
 
