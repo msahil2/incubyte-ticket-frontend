@@ -1,6 +1,58 @@
-# EventHub Frontend
+# Incubyte Take Home Assessment Frontend
 
 Next.js App Router client for the EventHub ticket-booking take-home assignment. Users can browse and search events, book tickets, manage/cancel bookings, and admins can create and edit events, add seats, and delete events.
+
+## Screenshots
+
+<div align="center">
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/1.png" width="100%" alt="Create Account"/>
+      <br/>
+      <strong>1. Create Account</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/2.png" width="100%" alt="Login"/>
+      <br/>
+      <strong>2. Login</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/3.png" width="100%" alt="Home Page"/>
+      <br/>
+      <strong>3. Home Page</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/4.png" width="100%" alt="Events Listing"/>
+      <br/>
+      <strong>4. Events Listing</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="./assets/5.png" width="100%" alt="My Bookings"/>
+      <br/>
+      <strong>5. My Bookings</strong>
+    </td>
+    <td align="center" width="50%">
+      <img src="./assets/6.png" width="100%" alt="Create Booking"/>
+      <br/>
+      <strong>6. Create Booking</strong>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2">
+      <img src="./assets/7.png" width="80%" alt="Booking Success"/>
+      <br/>
+      <strong>7. Booking Confirmation — Success</strong>
+    </td>
+  </tr>
+</table>
+
+</div>
 
 ## Tech Stack
 
