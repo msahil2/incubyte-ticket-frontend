@@ -1,14 +1,19 @@
+
 export interface AuthUser {
-  id: string;
+  _id: string;
   name: string;
   email: string;
   role: "user" | "admin";
 }
 
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+}
+
 export interface AuthResponse {
   user: AuthUser;
-  token: string;
-  expiresIn?: string;
+  token: AuthTokens;
 }
 
 export interface LoginPayload {
@@ -16,6 +21,8 @@ export interface LoginPayload {
   password: string;
 }
 
-export interface RegisterPayload extends LoginPayload {
+export interface RegisterPayload {
   name: string;
+  email: string;
+  password: string;
 }

@@ -1,34 +1,61 @@
-import { useState, useCallback, ChangeEvent } from "react";
-import { z, ZodObject } from "zod";
 
-export const useForm = <T extends ZodObject>(zodSchema: T, initialValues: Partial<z.input<T>>) => {
-    type FormData = z.input<T>;
-    type Errors = Partial<Record<keyof FormData, string>>;
+import { useState, useCallback, type ChangeEvent } from "react";
+import { z, type ZodObject } from "zod";
 
-    const [form, setForm] = useState<FormData>(Object.create(null));
-    const [error, setError] = useState<Errors>(Object.create(null));
+export const useForm = <T extends ZodObject>(
+  zodSchema: T,
+  initialValues: z.input<T>
+) => {
+  type FormData = z.input<T>;
+  type Errors = Partial<Record<keyof FormData, string>>;
 
-    const setFormData = useCallback((e: ChangeEvent<HTMLInputElement>) => {
-        setForm((prevFormData) => ({
-            ...prevFormData,
-            [e.target.name]: e.target.value,
-        }));
-    }, []);
+  const [form, setForm] = useState<FormData>(initialValues);
+  const [error, setError] = useState<Errors>({});
 
-    const validateFormData = useCallback(() => {
-        try {
-            zodSchema.parse(form);
-        } catch (error) {
-            if (error instanceof z.ZodError) {
-                for (let zodError of error.issues) {
-                    setError((prevError) => ({
-                        ...prevError,
-                        [zodError.path[0]]: zodError.message,
-                    }));
-                }
-            }
-        }
-    }, [])
+  const setFormData = useCallback(
+    (e: ChangeEvent<HTMLInputElement>) => {
+      const { name, value } = e.target;
 
-    return {form, setForm, error, setFormData, validateFormData} as const;
-}
+      setForm((prev) => ({
+        ...prev,
+        [name]: value,
+      }));
+
+      setError((prev) => ({
+        ...prev,
+        [name]: undefined,
+      }));
+    },
+    []
+  );
+
+  const validateFormData = useCallback((): boolean => {
+    const result = zodSchema.safeParse(form);
+
+    if (result.success) {
+      setError({});
+      return true;
+    }
+
+    const errors: Errors = {};
+
+    for (const issue of result.error.issues) {
+      const field = issue.path[0] as keyof FormData;
+
+      if (!errors[field]) {
+        errors[field] = issue.message;
+      }
+    }
+
+    setError(errors);
+    return false;
+  }, [form, zodSchema]);
+
+  return {
+    form,
+    setForm,
+    error,
+    setFormData,
+    validateFormData,
+  } as const;
+};
